@@ -95,7 +95,7 @@ constexpr auto make_reset_packet(Address addr) {
   auto first{begin(packet)};
   auto last{encode_address(addr, first)};
   *last++ = 0b0000'0000u;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -122,7 +122,7 @@ constexpr auto make_hard_reset_packet(Address addr) {
   auto first{begin(packet)};
   auto last{encode_address(addr, first)};
   *last++ = 0b0000'0001u;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -152,7 +152,7 @@ constexpr auto make_factory_test_packet(Address addr,
   auto last{encode_address(addr, first)};
   *last++ = static_cast<uint8_t>(0b0000'0010u | bit0);
   last = std::copy(cbegin(bytes), cend(bytes), last);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -184,7 +184,7 @@ constexpr auto make_set_advanced_addressing_packet(Address addr, bool cv29_5) {
   auto first{begin(packet)};
   auto last{encode_address(addr, first)};
   *last++ = static_cast<uint8_t>(0b0000'1010u | cv29_5);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -212,7 +212,7 @@ constexpr auto make_ack_request_packet(Address addr) {
   auto first{begin(packet)};
   auto last{encode_address(addr, first)};
   *last++ = 0b0000'1111u;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -239,7 +239,7 @@ constexpr auto make_set_consist_address_packet(Address addr, uint8_t cv19) {
   auto last{encode_address(addr, first)};
   *last++ = static_cast<uint8_t>(0b0001'0010u | (cv19 >> 7u));
   *last++ = static_cast<uint8_t>(cv19 & 0b0111'1111u);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -274,7 +274,7 @@ constexpr auto make_speed_direction_and_functions_packet(
   *last++ = 0b0011'1100u;
   *last++ = rggggggg;
   ((*last++ = static_cast<uint8_t>(fs)), ...);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -312,7 +312,7 @@ constexpr auto make_analog_function_group_packet(Address addr,
   *last++ = 0b0011'1101u;
   *last++ = ssssssss;
   *last++ = dddddddd;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -358,7 +358,7 @@ constexpr auto make_special_operating_modes_packet(
   *last++ = 0b0011'1110u;
   *last++ = static_cast<uint8_t>(man << 7u | east << 6u | west << 5u |
                                  shunting << 4u | std::to_underlying(cc) << 2u);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -401,7 +401,7 @@ constexpr auto make_128_speed_step_control_packet(Address addr,
   auto last{encode_address(addr, first)};
   *last++ = 0b0011'1111u;
   *last++ = rggggggg;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -431,7 +431,7 @@ constexpr auto make_speed_and_direction_packet(Address addr, uint8_t rggggg) {
   auto first{begin(packet)};
   auto last{encode_address(addr, first)};
   *last++ = 0b0100'0000u | rggggg;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -463,7 +463,7 @@ constexpr auto make_f0_f4_packet(Address addr, uint8_t state) {
   auto last{encode_address(addr, first)};
   *last++ = static_cast<uint8_t>(0b1000'0000u | (state & 0b1u) << 4u |
                                  (state & 0x1Fu) >> 1u);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -491,7 +491,7 @@ constexpr auto make_f9_f12_packet(Address addr, uint8_t state) {
   auto first{begin(packet)};
   auto last{encode_address(addr, first)};
   *last++ = 0b1010'0000u | (state & 0xFu);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -519,7 +519,7 @@ constexpr auto make_f5_f8_packet(Address addr, uint8_t state) {
   auto first{begin(packet)};
   auto last{encode_address(addr, first)};
   *last++ = 0b1011'0000u | (state & 0xFu);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -553,7 +553,7 @@ make_binary_state_long_packet(Address addr, uint16_t bin_addr, bool d) {
   *last++ =
     static_cast<uint8_t>(static_cast<uint32_t>(d) << 7u | (bin_addr & 0x7Fu));
   *last++ = static_cast<uint8_t>(bin_addr >> 7u);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -594,7 +594,7 @@ constexpr auto make_time_packet(
   *last++ = min;
   *last++ = static_cast<uint8_t>(weekday << 5u | hour);
   *last++ = static_cast<uint8_t>(update << 7u | acc);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -615,7 +615,7 @@ constexpr auto make_date_packet(uint8_t day, uint8_t month, uint16_t year) {
   *last++ = static_cast<uint8_t>(0b0100'0000 | day);
   *last++ = static_cast<uint8_t>(month << 4u | year >> 8u);
   *last++ = static_cast<uint8_t>(year);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -635,7 +635,7 @@ constexpr auto make_time_scale_packet(std::float16_t scale) {
   memcpy(data(buf), &scale, sizeof(scale));
   *last++ = buf[1uz];
   *last++ = buf[0uz];
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -756,7 +756,7 @@ constexpr auto make_time_scale_packet(float scale) {
   auto const f16{float32_to_float16(scale)};
   *last++ = static_cast<uint8_t>(f16 >> 8u);
   *last++ = static_cast<uint8_t>(f16 >> 0u);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -774,7 +774,7 @@ constexpr auto make_system_time_packet(uint16_t ms) {
   *last++ = 0b1100'0010u;
   *last++ = static_cast<uint8_t>(ms >> 8u);
   *last++ = static_cast<uint8_t>(ms >> 0u);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -860,7 +860,7 @@ make_command_station_feature_identification_packet(uint8_t iiii,
   *last++ = 0b1100'0011u;
   *last++ = 0b1111'0000u | iiii;
   last = uint16_2data(dddddddd_dddddddd, last);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -897,7 +897,7 @@ constexpr auto make_f29_f36_packet(Address addr, uint8_t state) {
   auto last{encode_address(addr, first)};
   *last++ = 0b1101'1000u;
   *last++ = state;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -926,7 +926,7 @@ constexpr auto make_f37_f44_packet(Address addr, uint8_t state) {
   auto last{encode_address(addr, first)};
   *last++ = 0b1101'1001u;
   *last++ = state;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -955,7 +955,7 @@ constexpr auto make_f45_f52_packet(Address addr, uint8_t state) {
   auto last{encode_address(addr, first)};
   *last++ = 0b1101'1010u;
   *last++ = state;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -984,7 +984,7 @@ constexpr auto make_f53_f60_packet(Address addr, uint8_t state) {
   auto last{encode_address(addr, first)};
   *last++ = 0b1101'1011u;
   *last++ = state;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1013,7 +1013,7 @@ constexpr auto make_f61_f68_packet(Address addr, uint8_t state) {
   auto last{encode_address(addr, first)};
   *last++ = 0b1101'1100u;
   *last++ = state;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1046,7 +1046,7 @@ make_binary_state_short_packet(Address addr, uint8_t bin_addr, bool d) {
   *last++ = 0b1101'1101u;
   *last++ =
     static_cast<uint8_t>(static_cast<uint32_t>(d) << 7u | (bin_addr & 0x7Fu));
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1081,7 +1081,7 @@ constexpr auto make_f13_f20_packet(Address addr, uint8_t state) {
   auto last{encode_address(addr, first)};
   *last++ = 0b1101'1110u;
   *last++ = state;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1110,7 +1110,7 @@ constexpr auto make_f21_f28_packet(Address addr, uint8_t state) {
   auto last{encode_address(addr, first)};
   *last++ = 0b1101'1111u;
   *last++ = state;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1148,7 +1148,7 @@ constexpr auto make_cv_access_long_verify_packet(Address addr,
   *last++ = static_cast<uint8_t>(0b1110'0100u | (cv_addr & 0x3FFu) >> 8u);
   *last++ = static_cast<uint8_t>(cv_addr);
   *last++ = byte;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1173,7 +1173,7 @@ make_cv_access_long_write_packet(Address addr, uint32_t cv_addr, uint8_t byte) {
   *last++ = static_cast<uint8_t>(0b1110'1100u | (cv_addr & 0x3FFu) >> 8u);
   *last++ = static_cast<uint8_t>(cv_addr);
   *last++ = byte;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1202,7 +1202,7 @@ constexpr auto make_cv_access_long_verify_packet(Address addr,
   *last++ = static_cast<uint8_t>(cv_addr);
   auto const d{static_cast<uint32_t>(bit) << 3u};
   *last++ = static_cast<uint8_t>(0b1110'0000u | d | (pos & 0b111u));
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1231,7 +1231,7 @@ constexpr auto make_cv_access_long_write_packet(Address addr,
   *last++ = static_cast<uint8_t>(cv_addr);
   auto const d{static_cast<uint32_t>(bit) << 3u};
   *last++ = static_cast<uint8_t>(0b1111'0000u | d | (pos & 0b111u));
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1250,7 +1250,7 @@ constexpr auto make_cv_access_long_verify_service_packet(uint32_t cv_addr,
   *last++ = static_cast<uint8_t>(0b0111'0100u | (cv_addr & 0x3FFu) >> 8u);
   *last++ = static_cast<uint8_t>(cv_addr);
   *last++ = byte;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1269,7 +1269,7 @@ constexpr auto make_cv_access_long_write_service_packet(uint32_t cv_addr,
   *last++ = static_cast<uint8_t>(0b0111'1100u | (cv_addr & 0x3FFu) >> 8u);
   *last++ = static_cast<uint8_t>(cv_addr);
   *last++ = byte;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1291,7 +1291,7 @@ constexpr auto make_cv_access_long_verify_service_packet(uint32_t cv_addr,
   *last++ = static_cast<uint8_t>(cv_addr);
   auto const d{static_cast<uint32_t>(bit) << 3u};
   *last++ = static_cast<uint8_t>(0b1110'0000u | d | (pos & 0b111u));
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1313,7 +1313,7 @@ constexpr auto make_cv_access_long_write_service_packet(uint32_t cv_addr,
   *last++ = static_cast<uint8_t>(cv_addr);
   auto const d{static_cast<uint32_t>(bit) << 3u};
   *last++ = static_cast<uint8_t>(0b1111'0000u | d | (pos & 0b111u));
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1341,7 +1341,7 @@ constexpr auto make_cv_access_short_write_packet(Address addr,
   *last++ = static_cast<uint8_t>(0b1111'0000u | kkkk);
   *last++ = byte1;
   if (kkkk == 0b0100u || kkkk == 0b0101u || kkkk == 0b0110u) *last++ = byte2;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1382,7 +1382,7 @@ make_cv_access_xpom_verify_packet(Address addr, uint8_t ss, uint32_t cv_addr) {
   *last++ = static_cast<uint8_t>(cv_addr >> 16u);
   *last++ = static_cast<uint8_t>(cv_addr >> 8u);
   *last++ = static_cast<uint8_t>(cv_addr >> 0u);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1428,7 +1428,7 @@ make_cv_access_xpom_write_packet(Address addr,
   *last++ = static_cast<uint8_t>(cv_addr >> 8u);
   *last++ = static_cast<uint8_t>(cv_addr >> 0u);
   ((*last++ = static_cast<uint8_t>(cvs)), ...);
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1477,7 +1477,7 @@ constexpr auto make_cv_access_xpom_write_packet(
   *last++ = static_cast<uint8_t>(cv_addr >> 0u);
   auto const d{static_cast<uint32_t>(bit) << 3u};
   *last++ = static_cast<uint8_t>(0b1111'0000u | d | (pos & 0b111u));
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1516,7 +1516,7 @@ constexpr auto make_basic_accessory_packet(Address addr, bool r, bool d) {
   auto first{begin(packet)};
   auto last{encode_address(addr, first)};
   *(first + 1) = static_cast<uint8_t>(*(first + 1) | (d << 3u) | (r << 0u));
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1544,7 +1544,7 @@ constexpr auto make_extended_accessory_packet(Address addr, uint8_t dddddddd) {
   auto first{begin(packet)};
   auto last{encode_address(addr, first)};
   *last++ = dddddddd;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1597,7 +1597,7 @@ constexpr auto make_accessory_nop_packet(Address addr) {
   auto last{encode_address(addr, first)};
   packet[1uz] = static_cast<uint8_t>((packet[1uz] & 0b0111'0110) | 0b000'1000 |
                                      (addr.type == Address::ExtendedAccessory));
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1610,7 +1610,7 @@ consteval auto make_get_data_start_packet() {
   auto first{begin(packet)};
   auto last{encode_address({254u, Address::AutomaticLogon}, first)};
   *last++ = 0b0000'0000u;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1623,7 +1623,7 @@ consteval auto make_get_data_cont_packet() {
   auto first{begin(packet)};
   auto last{encode_address({254u, Address::AutomaticLogon}, first)};
   *last++ = 0b0000'0001u;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1641,10 +1641,10 @@ constexpr auto make_set_data_packet(std::span<uint8_t const> bytes) {
   last = std::copy(cbegin(bytes), cend(bytes), last);
   // Packet contains more than 6 bytes in total
   if (size(bytes) > 3uz) {
-    *last = crc8({first, last});
+    *last = crc8(std::span{first, last});
     ++last;
   }
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1657,7 +1657,7 @@ consteval auto make_set_data_end_packet() {
   auto first{begin(packet)};
   auto last{encode_address({254u, Address::AutomaticLogon}, first)};
   *last++ = 0b0000'0011u;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1677,9 +1677,9 @@ constexpr auto make_select_read_shortinfo_packet(uint16_t manufacturer_id,
   *last++ = static_cast<uint8_t>(manufacturer_id);
   last = uint32_2data(did, last);
   *last++ = 0b1111'1111u;
-  *last = crc8({first, last});
+  *last = crc8(std::span{first, last});
   ++last;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1708,9 +1708,9 @@ constexpr auto make_select_read_block_packet(uint16_t manufacturer_id,
   *last++ = 0b1111'1110u;
   *last++ = data_space;
   if (data_space == 3u) last = uint32_2data(cv_addr << 8u | cv_count, last);
-  *last = crc8({first, last});
+  *last = crc8(std::span{first, last});
   ++last;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1737,9 +1737,9 @@ constexpr auto make_select_write_block_packet(uint16_t manufacturer_id,
   *last++ = 0b1111'1100u;
   *last++ = data_space;
   last = uint16_2data(data_space_size, last);
-  *last = crc8({first, last});
+  *last = crc8(std::span{first, last});
   ++last;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1777,9 +1777,9 @@ make_logon_assign_packet(uint16_t manufacturer_id,
   last = encode_logon_address(addr, last);
   *(last - 2) =
     static_cast<uint8_t>(std::to_underlying(bb) << 6u | *(last - 2));
-  *last = crc8({first, last});
+  *last = crc8(std::span{first, last});
   ++last;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1806,7 +1806,7 @@ make_logon_enable_packet(LogonGroup gg, uint16_t cid, uint8_t session_id) {
   *last++ = static_cast<uint8_t>(0b1111'1100u | std::to_underlying(gg));
   last = uint16_2data(cid, last);
   *last++ = session_id;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
@@ -1819,7 +1819,7 @@ constexpr auto make_idle_packet() {
   auto first{begin(packet)};
   auto last{encode_address({255u, Address::Idle}, first)};
   *last++ = 0b0000'0000;
-  *last = exor({first, last});
+  *last = exor(std::span{first, last});
   packet.resize(static_cast<Packet::size_type>(++last - first));
   return packet;
 }
