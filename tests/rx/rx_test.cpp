@@ -203,6 +203,6 @@ void RxTest::ReadDataSpace(uint8_t data_space,
 // Tinker with the length of a valid packet
 dcc::Packet RxTest::TinkerWithPacketLength(dcc::Packet packet) const {
   packet.back() = random_interval<uint8_t>(0u, 255u);
-  packet.push_back(dcc::exor({cbegin(packet), cend(packet)}));
+  packet.push_back(dcc::exor(std::span{cbegin(packet), cend(packet)}));
   return packet;
 }
