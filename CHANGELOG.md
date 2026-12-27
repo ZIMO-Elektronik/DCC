@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.51.4
+- Update to ZTL 0.26.1
+
 ## 0.51.3
 - Bugfix ignore reserved assign modes ([#209](https://github.com/ZIMO-Elektronik/DCC/issues/209))
 
