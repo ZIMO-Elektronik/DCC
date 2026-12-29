@@ -35,14 +35,21 @@ private:
   // Read CV
   uint8_t readCv(uint32_t cv_addr, uint8_t byte = 0u);
 
-  // Write CV
-  uint8_t writeCv(uint32_t cv_addr, uint8_t byte);
-
   // Read CV bit
   bool readCv(uint32_t cv_addr, bool bit, uint32_t pos);
 
+  // Read CVs
+  std::array<uint8_t, 4uz> readCvs(uint32_t cv_addr);
+
+  // Write CV
+  uint8_t writeCv(uint32_t cv_addr, uint8_t byte);
+
   // Write CV bit
   bool writeCv(uint32_t cv_addr, bool bit, uint32_t pos);
+
+  // Write CVs
+  std::array<uint8_t, 4uz> writeCvs(uint32_t cv_addr,
+                                    std::span<uint8_t const> bytes);
 
   std::array<uint8_t, 1024uz> _cvs{};
 };

@@ -49,12 +49,35 @@ void Decoder::serviceAck() {}
 
 void Decoder::transmitBiDi(std::span<uint8_t const>) {}
 
-uint8_t Decoder::readCv(uint32_t cv_addr, [[maybe_unused]] uint8_t byte) {
-  auto const red_byte{
+uint8_t Decoder::readCv(uint32_t cv_addr, uint8_t) {
+  auto const read_byte{
     static_cast<uint8_t>(cv_addr < size(_cvs) ? _cvs[cv_addr] : 0u)};
   cli::Cli::cout() << "Read CV byte " << cv_addr
-                   << "==" << static_cast<uint32_t>(red_byte) << PROMPTENDL;
-  return red_byte;
+                   << "==" << static_cast<uint32_t>(read_byte) << PROMPTENDL;
+  return read_byte;
+}
+
+bool Decoder::readCv(uint32_t cv_addr, bool, uint32_t pos) {
+  auto const read_bit{static_cast<bool>(_cvs[cv_addr] & (1u << pos))};
+  cli::Cli::cout() << "Read CV bit " << cv_addr << ":" << pos
+                   << "==" << read_bit << PROMPTENDL;
+  return read_bit;
+}
+
+std::array<uint8_t, 4uz> Decoder::readCvs(uint32_t cv_addr) {
+  std::array<uint8_t, 4uz> const read_bytes{
+    cv_addr + 0uz < size(_cvs) ? _cvs[cv_addr + 0uz] : static_cast<uint8_t>(0u),
+    cv_addr + 1uz < size(_cvs) ? _cvs[cv_addr + 1uz] : static_cast<uint8_t>(0u),
+    cv_addr + 2uz < size(_cvs) ? _cvs[cv_addr + 2uz] : static_cast<uint8_t>(0u),
+    cv_addr + 3uz < size(_cvs) ? _cvs[cv_addr + 3uz] : static_cast<uint8_t>(0u),
+  };
+  cli::Cli::cout() << "Read CV bytes " << cv_addr << "== ["         //
+                   << ' ' << static_cast<uint32_t>(read_bytes[0uz]) //
+                   << ' ' << static_cast<uint32_t>(read_bytes[1uz]) //
+                   << ' ' << static_cast<uint32_t>(read_bytes[2uz]) //
+                   << ' ' << static_cast<uint32_t>(read_bytes[3uz]) //
+                   << " ]" << PROMPTENDL;
+  return read_bytes;
 }
 
 uint8_t Decoder::writeCv(uint32_t cv_addr, uint8_t byte) {
@@ -63,20 +86,30 @@ uint8_t Decoder::writeCv(uint32_t cv_addr, uint8_t byte) {
   return _cvs[cv_addr] = byte;
 }
 
-bool Decoder::readCv(uint32_t cv_addr,
-                     [[maybe_unused]] bool bit,
-                     uint32_t pos) {
-  auto const red_bit{static_cast<bool>(_cvs[cv_addr] & (1u << pos))};
-  cli::Cli::cout() << "Read CV bit " << cv_addr << ":" << pos << "==" << red_bit
-                   << PROMPTENDL;
-  return red_bit;
-}
-
 bool Decoder::writeCv(uint32_t cv_addr, bool bit, uint32_t pos) {
   _cvs[cv_addr] =
     static_cast<uint8_t>((_cvs[cv_addr] & ~(1u << pos)) | (bit << pos));
-  auto const red_bit{static_cast<bool>(_cvs[cv_addr] & (1u << pos))};
-  cli::Cli::cout() << "Write CV bit " << cv_addr << ":" << pos << "=" << red_bit
-                   << PROMPTENDL;
-  return red_bit;
+  auto const read_bit{static_cast<bool>(_cvs[cv_addr] & (1u << pos))};
+  cli::Cli::cout() << "Write CV bit " << cv_addr << ":" << pos << "="
+                   << read_bit << PROMPTENDL;
+  return read_bit;
+}
+
+std::array<uint8_t, 4uz> Decoder::writeCvs(uint32_t cv_addr,
+                                           std::span<uint8_t const> bytes) {
+  for (auto i{0uz}; i < size(bytes); ++i)
+    if (cv_addr + i < size(_cvs)) _cvs[cv_addr + i] = bytes[i];
+  std::array<uint8_t, 4uz> const read_bytes{
+    cv_addr + 0uz < size(_cvs) ? _cvs[cv_addr + 0uz] : static_cast<uint8_t>(0u),
+    cv_addr + 1uz < size(_cvs) ? _cvs[cv_addr + 1uz] : static_cast<uint8_t>(0u),
+    cv_addr + 2uz < size(_cvs) ? _cvs[cv_addr + 2uz] : static_cast<uint8_t>(0u),
+    cv_addr + 3uz < size(_cvs) ? _cvs[cv_addr + 3uz] : static_cast<uint8_t>(0u),
+  };
+  cli::Cli::cout() << "Write CV bytes " << cv_addr << "== ["        //
+                   << ' ' << static_cast<uint32_t>(read_bytes[0uz]) //
+                   << ' ' << static_cast<uint32_t>(read_bytes[1uz]) //
+                   << ' ' << static_cast<uint32_t>(read_bytes[2uz]) //
+                   << ' ' << static_cast<uint32_t>(read_bytes[3uz]) //
+                   << " ]" << PROMPTENDL;
+  return read_bytes;
 }

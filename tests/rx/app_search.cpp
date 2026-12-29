@@ -17,7 +17,7 @@ TEST_F(RxTest, app_search_basic_address) {
   // Make datagram
   auto datagram{make_app_search_datagram(_addrs.primary, 0u, 0u)};
 
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(1);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(1);
   BiDiChannel2();
 }
 
@@ -35,7 +35,7 @@ TEST_F(RxTest, app_search_extended_address) {
   // Make datagram
   auto datagram{make_app_search_datagram(_addrs.primary, 0u, 0u)};
 
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(1);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(1);
   BiDiChannel2();
 }
 
@@ -51,7 +51,7 @@ TEST_F(RxTest, app_search_consist_address) {
   // Make datagram
   auto datagram{make_app_search_datagram(_addrs.consist, _cvs[19uz - 1uz], 0u)};
 
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(1);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(1);
   BiDiChannel2();
 }
 
@@ -68,7 +68,7 @@ TEST_F(
   // Make datagram
   auto datagram{make_app_search_datagram(_addrs.primary, 0u, 0u)};
 
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(1);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(1);
   BiDiChannel2();
 
   std::this_thread::sleep_for(1s);
@@ -78,7 +78,7 @@ TEST_F(
     LeaveCutout()->Execute()->Receive(
       dcc::make_binary_state_short_packet(0u, 2u, false));
 
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(1);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(1);
   BiDiChannel2();
 }
 
@@ -101,7 +101,7 @@ TEST_F(RxTest, app_search_address_change_must_clear_deque) {
   // Make datagram
   auto datagram{make_app_search_datagram(_addrs.primary, 0u, 0u)};
 
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(0);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(0);
   BiDiChannel2();
 }
 
@@ -122,7 +122,7 @@ TEST_F(RxTest, app_search_not_answered_after_30s) {
   // Make datagram
   auto datagram{make_app_search_datagram(_addrs.primary, 0u, 0u)};
 
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(0);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(0);
   BiDiChannel2();
 }
 
@@ -146,6 +146,6 @@ TEST_F(RxTest, app_search_resets_after_at_least_1s_without_signal) {
   // Make datagram
   auto datagram{make_app_search_datagram(_addrs.primary, 0u, 0u)};
 
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(1);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(1);
   BiDiChannel2();
 }

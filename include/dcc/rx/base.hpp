@@ -1112,7 +1112,7 @@ private:
   /// \param  byte    CV value
   void
   cvVerifyImpl(this Decoder auto&& self, uint32_t cv_addr, uint8_t byte = 0u) {
-    auto cb{[&self, byte](uint8_t read_byte) {
+    auto const cb{[&self, byte](uint8_t read_byte) {
       if (!self.serviceMode()) self.pom(read_byte);
       else if (byte == read_byte) self.serviceAck();
     }};
@@ -1155,7 +1155,7 @@ private:
   /// \param  cv_addr CV address
   /// \param  byte    CV value
   void cvWriteImpl(this Decoder auto&& self, uint32_t cv_addr, uint8_t byte) {
-    auto cb{[&self, byte](uint8_t read_byte) {
+    auto const cb{[&self, byte](uint8_t read_byte) {
       if (!self.serviceMode()) self.pom(read_byte);
       else if (byte == read_byte) self.serviceAck();
     }};
@@ -1190,7 +1190,7 @@ private:
                    uint32_t cv_addr,
                    bool bit,
                    uint32_t pos) {
-    auto cb{[&self, cv_addr, bit](bool read_bit) {
+    auto const cb{[&self, cv_addr, bit](bool read_bit) {
       if (!self.serviceMode()) self.cvVerifyImpl(cv_addr);
       else if (bit == read_bit) self.serviceAck();
     }};
@@ -1214,10 +1214,12 @@ private:
   /// \param  ss      Sequence number
   /// \param  cv_addr CV address
   void xpomVerifyImpl(this Decoder auto&& self, uint8_t ss, uint32_t cv_addr) {
-    std::array<uint8_t, 4uz> cvs;
-    for (auto i{0uz}; i < size(cvs); ++i)
-      cvs[i] = self.readCv(static_cast<uint32_t>(cv_addr + i));
-    self.xpom(ss, cvs);
+    auto const cb{[&self, ss](std::array<uint8_t, 4uz> read_bytes) {
+      self.xpom(ss, read_bytes);
+    }};
+    if constexpr (!AsyncReadable<decltype(self)>)
+      std::invoke(cb, self.readCvs(cv_addr));
+    else if constexpr (AsyncReadable<decltype(self)>) self.readCvs(cv_addr, cb);
   }
 
   /// XPOM bytes and bit write, if necessary update init
@@ -1247,12 +1249,13 @@ private:
                      uint8_t ss,
                      uint32_t cv_addr,
                      std::span<uint8_t const> bytes) {
-    std::array<uint8_t, 4uz> cvs;
-    for (auto i{0uz}; i < size(cvs); ++i)
-      cvs[i] = i < size(bytes)
-                 ? self.writeCv(static_cast<uint32_t>(cv_addr + i), bytes[i])
-                 : self.readCv(static_cast<uint32_t>(cv_addr + i));
-    self.xpom(ss, cvs);
+    auto const cb{[&self, ss](std::array<uint8_t, 4uz> read_bytes) {
+      self.xpom(ss, read_bytes);
+    }};
+    if constexpr (!AsyncWritable<decltype(self)>)
+      std::invoke(cb, self.writeCvs(cv_addr, bytes));
+    else if constexpr (AsyncWritable<decltype(self)>)
+      self.writeCvs(cv_addr, bytes, cb);
   }
 
   /// XPOM bit write
@@ -1321,7 +1324,7 @@ private:
       }
       // Data
       else if (block_count <= block_size) {
-        byte = self.readCv(static_cast<uint32_t>(cv_addr + data_count++));
+        byte = self.readCv(cv_addr + static_cast<uint32_t>(data_count++));
         crc = crc8(byte ^ crc);
       }
       // CRC

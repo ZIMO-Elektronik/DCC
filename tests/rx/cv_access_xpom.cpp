@@ -6,11 +6,9 @@ TEST_F(RxTest, cv_access_xpom_verify_bytes) {
   auto cv_addr{random_interval(30u, smath::pow(2u, 10u) - 1u)};
   auto packet{make_cv_access_xpom_verify_packet(_addrs.primary, ss, cv_addr)};
 
-  InSequence s;
-  EXPECT_CALL(_mock, readCv(cv_addr + 0u)).WillOnce(Return(0u));
-  EXPECT_CALL(_mock, readCv(cv_addr + 1u)).WillOnce(Return(1u));
-  EXPECT_CALL(_mock, readCv(cv_addr + 2u)).WillOnce(Return(2u));
-  EXPECT_CALL(_mock, readCv(cv_addr + 3u)).WillOnce(Return(3u));
+  EXPECT_CALL(
+    _mock,
+    readCvs(cv_addr, A<std::function<void(std::array<uint8_t, 4uz>)>>()));
   ReceiveAndExecute(packet);
 }
 
@@ -22,11 +20,11 @@ TEST_F(RxTest, cv_access_xpom_write_bytes) {
     auto packet{
       make_cv_access_xpom_write_packet(_addrs.primary, ss, cv_addr, cv0)};
 
-    InSequence s;
-    EXPECT_CALL(_mock, writeCv(cv_addr + 0u, cv0)).WillOnce(Return(0u));
-    EXPECT_CALL(_mock, readCv(cv_addr + 1u)).WillOnce(Return(1u));
-    EXPECT_CALL(_mock, readCv(cv_addr + 2u)).WillOnce(Return(2u));
-    EXPECT_CALL(_mock, readCv(cv_addr + 3u)).WillOnce(Return(3u));
+    std::array cv_values{cv0};
+    EXPECT_CALL(_mock,
+                writeCvs(cv_addr,
+                         SpanEq(cv_values),
+                         A<std::function<void(std::array<uint8_t, 4uz>)>>()));
     ReceiveAndExecuteTwice(packet);
   }
 
@@ -38,11 +36,11 @@ TEST_F(RxTest, cv_access_xpom_write_bytes) {
     auto packet{
       make_cv_access_xpom_write_packet(_addrs.primary, ss, cv_addr, cv0, cv1)};
 
-    InSequence s;
-    EXPECT_CALL(_mock, writeCv(cv_addr + 0u, cv0)).WillOnce(Return(0u));
-    EXPECT_CALL(_mock, writeCv(cv_addr + 1u, cv1)).WillOnce(Return(1u));
-    EXPECT_CALL(_mock, readCv(cv_addr + 2u)).WillOnce(Return(2u));
-    EXPECT_CALL(_mock, readCv(cv_addr + 3u)).WillOnce(Return(3u));
+    std::array cv_values{cv0, cv1};
+    EXPECT_CALL(_mock,
+                writeCvs(cv_addr,
+                         SpanEq(cv_values),
+                         A<std::function<void(std::array<uint8_t, 4uz>)>>()));
     ReceiveAndExecuteTwice(packet);
   }
 
@@ -55,11 +53,11 @@ TEST_F(RxTest, cv_access_xpom_write_bytes) {
     auto packet{make_cv_access_xpom_write_packet(
       _addrs.primary, ss, cv_addr, cv0, cv1, cv2)};
 
-    InSequence s;
-    EXPECT_CALL(_mock, writeCv(cv_addr + 0u, cv0)).WillOnce(Return(cv0));
-    EXPECT_CALL(_mock, writeCv(cv_addr + 1u, cv1)).WillOnce(Return(cv1));
-    EXPECT_CALL(_mock, writeCv(cv_addr + 2u, cv2)).WillOnce(Return(cv2));
-    EXPECT_CALL(_mock, readCv(cv_addr + 3u)).WillOnce(Return(3u));
+    std::array cv_values{cv0, cv1, cv2};
+    EXPECT_CALL(_mock,
+                writeCvs(cv_addr,
+                         SpanEq(cv_values),
+                         A<std::function<void(std::array<uint8_t, 4uz>)>>()));
     ReceiveAndExecuteTwice(packet);
   }
 
@@ -73,11 +71,11 @@ TEST_F(RxTest, cv_access_xpom_write_bytes) {
     auto packet{make_cv_access_xpom_write_packet(
       _addrs.primary, ss, cv_addr, cv0, cv1, cv2, cv3)};
 
-    InSequence s;
-    EXPECT_CALL(_mock, writeCv(cv_addr + 0u, cv0)).WillOnce(Return(cv0));
-    EXPECT_CALL(_mock, writeCv(cv_addr + 1u, cv1)).WillOnce(Return(cv1));
-    EXPECT_CALL(_mock, writeCv(cv_addr + 2u, cv2)).WillOnce(Return(cv2));
-    EXPECT_CALL(_mock, writeCv(cv_addr + 3u, cv3)).WillOnce(Return(cv3));
+    std::array cv_values{cv0, cv1, cv2, cv3};
+    EXPECT_CALL(_mock,
+                writeCvs(cv_addr,
+                         SpanEq(cv_values),
+                         A<std::function<void(std::array<uint8_t, 4uz>)>>()));
     ReceiveAndExecuteTwice(packet);
   }
 }
@@ -92,9 +90,8 @@ TEST_F(RxTest, cv_access_xpom_write_bit) {
 
   InSequence s;
   EXPECT_CALL(_mock, writeCv(cv_addr + 0u, bit, pos));
-  EXPECT_CALL(_mock, readCv(cv_addr + 0u)).WillOnce(Return(0u));
-  EXPECT_CALL(_mock, readCv(cv_addr + 1u)).WillOnce(Return(1u));
-  EXPECT_CALL(_mock, readCv(cv_addr + 2u)).WillOnce(Return(2u));
-  EXPECT_CALL(_mock, readCv(cv_addr + 3u)).WillOnce(Return(3u));
+  EXPECT_CALL(
+    _mock,
+    readCvs(cv_addr, A<std::function<void(std::array<uint8_t, 4uz>)>>()));
   ReceiveAndExecuteTwice(packet);
 }

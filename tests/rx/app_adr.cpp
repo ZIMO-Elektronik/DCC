@@ -14,9 +14,9 @@ TEST_F(RxTest, app_adr_alternate_basic_primary_address) {
   InSequence s;
   for (auto i{0uz}; i < 10uz; ++i) {
     LeaveCutout()->Execute()->EnterCutout();
-    EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(adr_high))).Times(1);
+    EXPECT_CALL(_mock, transmitBiDi(DatagramEq(adr_high))).Times(1);
     BiDiChannel1();
-    EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(adr_low))).Times(1);
+    EXPECT_CALL(_mock, transmitBiDi(DatagramEq(adr_low))).Times(1);
     BiDiChannel1();
   }
 }
@@ -38,9 +38,9 @@ TEST_F(RxTest, app_adr_alternate_extended_primary_address) {
   InSequence s;
   for (auto i{0uz}; i < 10uz; ++i) {
     LeaveCutout()->Execute()->EnterCutout();
-    EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(adr_high))).Times(1);
+    EXPECT_CALL(_mock, transmitBiDi(DatagramEq(adr_high))).Times(1);
     BiDiChannel1();
-    EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(adr_low))).Times(1);
+    EXPECT_CALL(_mock, transmitBiDi(DatagramEq(adr_low))).Times(1);
     BiDiChannel1();
   }
 }
@@ -59,9 +59,9 @@ TEST_F(RxTest, app_adr_alternate_extended_logon_address) {
   InSequence s;
   for (auto i{0uz}; i < 10uz; ++i) {
     LeaveCutout()->Execute()->EnterCutout();
-    EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(adr_high))).Times(1);
+    EXPECT_CALL(_mock, transmitBiDi(DatagramEq(adr_high))).Times(1);
     BiDiChannel1();
-    EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(adr_low))).Times(1);
+    EXPECT_CALL(_mock, transmitBiDi(DatagramEq(adr_low))).Times(1);
     BiDiChannel1();
   }
 }
@@ -93,9 +93,9 @@ TEST_F(RxTest, app_adr_alternate_basic_consist_address) {
   InSequence s;
   for (auto i{0uz}; i < 10uz; ++i) {
     LeaveCutout()->Execute()->EnterCutout();
-    EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(adr_high))).Times(1);
+    EXPECT_CALL(_mock, transmitBiDi(DatagramEq(adr_high))).Times(1);
     BiDiChannel1();
-    EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(adr_low))).Times(1);
+    EXPECT_CALL(_mock, transmitBiDi(DatagramEq(adr_low))).Times(1);
     BiDiChannel1();
   }
 }
@@ -120,9 +120,9 @@ TEST_F(RxTest, app_adr_alternate_extended_consist_address) {
   InSequence s;
   for (auto i{0uz}; i < 10uz; ++i) {
     LeaveCutout()->Execute()->EnterCutout();
-    EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(adr_high))).Times(1);
+    EXPECT_CALL(_mock, transmitBiDi(DatagramEq(adr_high))).Times(1);
     BiDiChannel1();
-    EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(adr_low))).Times(1);
+    EXPECT_CALL(_mock, transmitBiDi(DatagramEq(adr_low))).Times(1);
     BiDiChannel1();
   }
 }
@@ -139,9 +139,9 @@ TEST_F(RxTest, app_adr_broadcast) {
   InSequence s;
   for (auto i{0uz}; i < 10uz; ++i) {
     LeaveCutout()->Execute()->EnterCutout();
-    EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(adr_high))).Times(0);
+    EXPECT_CALL(_mock, transmitBiDi(DatagramEq(adr_high))).Times(0);
     BiDiChannel1();
-    EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(adr_low))).Times(0);
+    EXPECT_CALL(_mock, transmitBiDi(DatagramEq(adr_low))).Times(0);
     BiDiChannel1();
   }
 }

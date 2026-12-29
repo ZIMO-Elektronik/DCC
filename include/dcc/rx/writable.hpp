@@ -10,16 +10,25 @@
 
 #pragma once
 
+#include <array>
 #include <concepts>
 #include <cstdint>
+#include <span>
 
 namespace dcc::rx {
 
 template<typename T>
-concept Writable =
-  requires(T t, uint32_t cv_addr, uint8_t byte, bool bit, uint32_t pos) {
-    { t.writeCv(cv_addr, byte) } -> std::convertible_to<uint8_t>;
-    { t.writeCv(cv_addr, bit, pos) } -> std::convertible_to<bool>;
-  };
+concept Writable = requires(T t,
+                            uint32_t cv_addr,
+                            uint8_t byte,
+                            bool bit,
+                            uint32_t pos,
+                            std::span<uint8_t const> bytes) {
+  { t.writeCv(cv_addr, byte) } -> std::convertible_to<uint8_t>;
+  { t.writeCv(cv_addr, bit, pos) } -> std::convertible_to<bool>;
+  {
+    t.writeCvs(cv_addr, bytes)
+  } -> std::convertible_to<std::array<uint8_t, 4uz>>;
+};
 
 } // namespace dcc::rx

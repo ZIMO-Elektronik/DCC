@@ -129,6 +129,26 @@ void repl_task(FiFo<dcc::Packet>* fifo) {
                "Read CV byte",
                {"CV address [0-1023]"});
 
+  // Read CV bit
+  root->Insert("read_cv_bit",
+               [&](std::ostream&, uint32_t cv_addr, bool bit, uint8_t pos) {
+                 auto const packet{
+                   make_cv_access_long_verify_packet(addr, cv_addr, bit, pos)};
+                 fifo->push_back(packet);
+               },
+               "Read CV bit",
+               {"CV address [0-1023]", "Bit", "Bit position [0-7]"});
+
+  // Read CV bytes
+  root->Insert("read_cv_bytes",
+               [&](std::ostream&, uint32_t cv_addr) {
+                 auto const packet{
+                   make_cv_access_xpom_verify_packet(addr, 0u, cv_addr)};
+                 fifo->push_back(packet);
+               },
+               "Read CV bytes",
+               {"CV address [0-1023]"});
+
   // Write CV byte
   root->Insert("write_cv_byte",
                [&](std::ostream&, uint32_t cv_addr, uint8_t byte) {
@@ -139,16 +159,6 @@ void repl_task(FiFo<dcc::Packet>* fifo) {
                },
                "Write CV byte",
                {"CV address [0-1023]", "CV value [0-255]"});
-
-  // Read CV bit
-  root->Insert("read_cv_bit",
-               [&](std::ostream&, uint32_t cv_addr, bool bit, uint8_t pos) {
-                 auto const packet{
-                   make_cv_access_long_verify_packet(addr, cv_addr, bit, pos)};
-                 fifo->push_back(packet);
-               },
-               "Read CV bit",
-               {"CV address [0-1023]", "Bit", "Bit position [0-7]"});
 
   // Write CV bit
   root->Insert("write_cv_bit",
@@ -161,7 +171,27 @@ void repl_task(FiFo<dcc::Packet>* fifo) {
                "Write CV bit",
                {"CV address [0-1023]", "Bit", "Bit position [0-7]"});
 
-  cli::Cli cli{std::move(root)};
+  // Write CV bytes
+  root->Insert("write_cv_bytes",
+               [&](std::ostream&,
+                   uint32_t cv_addr,
+                   uint8_t byte0,
+                   uint8_t byte1,
+                   uint8_t byte2,
+                   uint8_t byte3) {
+                 auto const packet{make_cv_access_xpom_write_packet(
+                   addr, 0u, cv_addr, byte0, byte1, byte2, byte3)};
+                 fifo->push_back(packet);
+                 fifo->push_back(packet);
+               },
+               "Write CV bytes",
+               {"CV address [0-1023]",
+                "CV value #0 [0-255]",
+                "CV value #1 [0-255]",
+                "CV value #2 [0-255]",
+                "CV value #3 [0-255]"});
+
+  cli::Cli cli{move(root)};
 
   cli::LoopScheduler scheduler;
   cli::CliLocalTerminalSession session{cli, scheduler, std::cout};

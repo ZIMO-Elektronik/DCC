@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include <array>
 #include <concepts>
 #include <cstdint>
 
@@ -21,6 +22,7 @@ concept Readable =
     { t.readCv(cv_addr) } -> std::convertible_to<uint8_t>;
     { t.readCv(cv_addr, byte) } -> std::convertible_to<uint8_t>;
     { t.readCv(cv_addr, bit, pos) } -> std::convertible_to<bool>;
+    { t.readCvs(cv_addr) } -> std::convertible_to<std::array<uint8_t, 4uz>>;
   };
 
 } // namespace dcc::rx

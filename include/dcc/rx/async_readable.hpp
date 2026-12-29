@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include <array>
 #include <concepts>
 #include <cstdint>
 
@@ -19,6 +20,9 @@ template<typename T>
 concept AsyncReadable = requires(T t, uint32_t cv_addr, uint8_t byte) {
   {
     t.readCv(cv_addr, byte, [](uint8_t) {})
+  } -> std::same_as<void>;
+  {
+    t.readCvs(cv_addr, [](std::array<uint8_t, 4uz>) {})
   } -> std::same_as<void>;
 };
 

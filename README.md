@@ -296,14 +296,20 @@ private:
   // Read CV
   uint8_t readCv(uint32_t cv_addr, uint8_t byte = 0u);
 
-  // Write CV
-  uint8_t writeCv(uint32_t cv_addr, uint8_t byte);
-
   // Read CV bit
   bool readCv(uint32_t cv_addr, bool bit, uint32_t pos);
 
+  // Read CVs
+  std::array<uint8_t, 4uz> readCvs(uint32_t cv_addr);
+
+  // Write CV
+  uint8_t writeCv(uint32_t cv_addr, uint8_t byte);
+
   // Write CV bit
   bool writeCv(uint32_t cv_addr, bool bit, uint32_t pos);
+
+  // Write CVs
+  std::array<uint8_t, 4uz> writeCvs(uint32_t cv_addr, std::span<uint8_t const> bytes);
 };
 ```
 
@@ -340,11 +346,17 @@ There are various optional methods that can be implemented if required. One exam
 // Read CV asynchronously
 void readCv(uint32_t cv_addr, uint8_t byte, std::function<void(uint8_t)> cb);
 
+// Read CVs asynchronously
+void readCvs(uint32_t cv_addr, std::function<void(std::array<uint8_t, 4uz>)> cb);
+
 // Write CV asynchronously
 void writeCv(uint32_t cv_addr, uint8_t byte, std::function<void(uint8_t)> cb);
 
 // Write CV bit asynchronously
 void writeCv(uint32_t cv_addr, bool bit, uint32_t pos, std::function<void(bool)> cb);
+
+// Write CVs asynchronously
+void writeCvs(uint32_t cv_addr, std::span<uint8_t const> bytes, std::function<void(std::array<uint8_t, 4uz>)> cb);
 
 // Set east-west direction
 void eastWestDirection(uint32_t addr, std::optional<bool> dir);
