@@ -17,7 +17,7 @@ TEST_F(RxTest, app_dyn) {
   std::vector<uint8_t> datagram;
   std::ranges::copy(first, std::back_inserter(datagram));
   std::ranges::copy(second, std::back_inserter(datagram));
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(1);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(1);
   BiDiChannel2();
 }
 

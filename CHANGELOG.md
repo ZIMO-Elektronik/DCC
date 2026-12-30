@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.52.0
+- Add CV read/write overloads for XPOM ([#212](https://github.com/ZIMO-Elektronik/DCC/issues/212))
+  ```cpp
+  std::array<uint8_t, 4uz> readCvs(uint32_t cv_addr)
+  std::array<uint8_t, 4uz> writeCvs(uint32_t cv_addr, std::span<uint8_t const> bytes)
+  void readCvs(uint32_t cv_addr, std::function<void(std::array<uint8_t, 4uz>)> cb);
+  void writeCvs(uint32_t cv_addr, std::span<uint8_t const> bytes, std::function<void(std::array<uint8_t, 4uz>)> cb);
+  ```
+- Bugfix `init()` after CV access write doesn't read CVs before async write has finished ([#214](https://github.com/ZIMO-Elektronik/DCC/issues/214))
+- Bugfix prevent multiple XPOM datagrams with identical sequence number ([#215](https://github.com/ZIMO-Elektronik/DCC/issues/215))
+
 ## 0.51.4
 - Update to ZTL 0.26.1
 

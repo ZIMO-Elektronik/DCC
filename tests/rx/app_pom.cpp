@@ -13,7 +13,7 @@ TEST_F(RxTest, app_pom) {
   Receive(packet)->LeaveCutout()->Execute()->EnterCutout();
 
   auto datagram{make_app_pom_datagram(byte)};
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(1);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(1);
   BiDiChannel2();
 }
 
@@ -32,12 +32,12 @@ TEST_F(RxTest, app_pom_responds_to_address_that_sent_request) {
   // Packet to the new address, no POM
   auto datagram{make_app_pom_datagram(byte)};
   Receive(dcc::make_f0_f4_packet(_addrs.primary + 1u, 0u));
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(0);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(0);
   BiDiChannel2();
 
   // Packet to the old address, expect POM
   Receive(packet);
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(1);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(1);
   BiDiChannel2();
 }
 
@@ -60,7 +60,7 @@ TEST_F(RxTest, app_pom_respond_to_cv_access_long_write_bit_operations_mode) {
 
   // ... and generates an ID0 datagram
   auto datagram{make_app_pom_datagram(byte)};
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(1);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(1);
   EnterCutout();
   BiDiChannel2();
 }
@@ -76,7 +76,8 @@ TEST_F(RxTest, app_pom_respond_to_cv_access_short_cv17_18) {
   EXPECT_CALL(_mock, writeCv(18u - 1u, _cvs[18uz - 1uz]))
     .WillOnce(Return(_cvs[18uz - 1uz]));
   EXPECT_CALL(_mock,
-              writeCv(29u - 1u, true, 5u, A<std::function<void(bool)>>()));
+              writeCv(29u - 1u, true, 5u, A<std::function<void(bool)>>()))
+    .WillOnce(InvokeArgument<3uz>(true));
   // ... then init sequence will be read
   EXPECT_CALL(_mock, readCv(_))
     .EXTENDED_ADDRESS_READ_CV_INIT_SEQUENCE_CHANGE_CV29(_cvs[29uz - 1uz] |
@@ -94,7 +95,7 @@ TEST_F(RxTest, app_pom_respond_to_cv_access_short_cv17_18) {
                                               cv17_datagram[1uz],
                                               cv18_datagram[0uz],
                                               cv18_datagram[1uz]};
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(1);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(1);
   EnterCutout();
   BiDiChannel2();
 }
@@ -119,7 +120,7 @@ TEST_F(RxTest, app_pom_respond_to_cv_access_short_cv31_32) {
                                               cv31_datagram[1uz],
                                               cv32_datagram[0uz],
                                               cv32_datagram[1uz]};
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(1);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(1);
   EnterCutout();
   BiDiChannel2();
 }
@@ -154,7 +155,7 @@ TEST_F(RxTest, app_pom_responds_to_all_loco_packets) {
   Receive(other_packet_to_same_address);
 
   auto datagram{make_app_pom_datagram(byte)};
-  EXPECT_CALL(_mock, transmitBiDi(DatagramMatcher(datagram))).Times(1);
+  EXPECT_CALL(_mock, transmitBiDi(DatagramEq(datagram))).Times(1);
   BiDiChannel2();
 }
 
@@ -179,6 +180,6 @@ TEST_F(RxTest, app_pom_clear_internal_queue_on_unknown_cv_access_packet) {
   Receive(other_cv_packet)->LeaveCutout()->Execute()->EnterCutout();
 
   auto datagram{make_app_pom_datagram(byte)};
-  EXPECT_CALL(_mock, transmitBiDi(Not(DatagramMatcher(datagram))));
+  EXPECT_CALL(_mock, transmitBiDi(Not(DatagramEq(datagram))));
   BiDiChannel2();
 }

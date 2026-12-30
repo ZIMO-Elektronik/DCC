@@ -159,15 +159,15 @@ void RxTest::ReadDataSpace(uint8_t data_space,
   // Confirm SELECT via 8x ACK
   InSequence s;
   EXPECT_CALL(_mock,
-              transmitBiDi(DatagramMatcher(
+              transmitBiDi(DatagramEq(
                 std::array{dcc::bidi::acks[0uz], dcc::bidi::acks[0uz]})));
   EXPECT_CALL(_mock,
-              transmitBiDi(DatagramMatcher(std::array{dcc::bidi::acks[0uz],
-                                                      dcc::bidi::acks[0uz],
-                                                      dcc::bidi::acks[0uz],
-                                                      dcc::bidi::acks[0uz],
-                                                      dcc::bidi::acks[0uz],
-                                                      dcc::bidi::acks[0uz]})));
+              transmitBiDi(DatagramEq(std::array{dcc::bidi::acks[0uz],
+                                                 dcc::bidi::acks[0uz],
+                                                 dcc::bidi::acks[0uz],
+                                                 dcc::bidi::acks[0uz],
+                                                 dcc::bidi::acks[0uz],
+                                                 dcc::bidi::acks[0uz]})));
   auto packet{dcc::make_select_read_block_packet(
     DCC_MANUFACTURER_ID, _did, data_space, cv_addr, cv_count)};
   Receive(packet)->BiDi();
@@ -188,12 +188,11 @@ void RxTest::ReadDataSpace(uint8_t data_space,
   // Make get_data datagrams and query them
   auto get_datas{make_app_get_data_datagrams(cvs, data_space)};
   for (i = 0uz; i < size(get_datas); ++i) {
+    EXPECT_CALL(_mock,
+                transmitBiDi(DatagramEq(std::span{cbegin(get_datas[i]), 2uz})));
     EXPECT_CALL(
       _mock,
-      transmitBiDi(DatagramMatcher(std::span{cbegin(get_datas[i]), 2uz})));
-    EXPECT_CALL(
-      _mock,
-      transmitBiDi(DatagramMatcher(std::span{cbegin(get_datas[i]) + 2, 6uz})));
+      transmitBiDi(DatagramEq(std::span{cbegin(get_datas[i]) + 2, 6uz})));
     packet =
       !i ? dcc::make_get_data_start_packet() : dcc::make_get_data_cont_packet();
     Receive(packet)->BiDi();

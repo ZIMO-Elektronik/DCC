@@ -53,9 +53,11 @@ struct RxTest : ::testing::Test {
   uint8_t _sid{0x2Au};
 };
 
-MATCHER_P(DatagramMatcher, datagram, "") {
-  return std::equal(cbegin(datagram), cend(datagram), cbegin(arg));
+MATCHER_P(DatagramEq, datagram, "") {
+  return std::ranges::equal(arg, datagram);
 }
+
+#define SpanEq DatagramEq
 
 #define READ_CV_INIT_SEQUENCE_COMMON()                                         \
   WillOnce(Return(_cvs[19uz - 1uz]))                                           \

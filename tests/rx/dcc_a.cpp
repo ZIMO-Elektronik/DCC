@@ -236,14 +236,14 @@ TEST_F(RxTest, no_logon_without_enable) {
   InSequence s;
   EXPECT_CALL(
     _mock,
-    transmitBiDi(DatagramMatcher(std::array{dcc::bidi::nak, dcc::bidi::nak})));
+    transmitBiDi(DatagramEq(std::array{dcc::bidi::nak, dcc::bidi::nak})));
   EXPECT_CALL(_mock,
-              transmitBiDi(DatagramMatcher(std::array{dcc::bidi::nak,
-                                                      dcc::bidi::nak,
-                                                      dcc::bidi::nak,
-                                                      dcc::bidi::nak,
-                                                      dcc::bidi::nak,
-                                                      dcc::bidi::nak})));
+              transmitBiDi(DatagramEq(std::array{dcc::bidi::nak,
+                                                 dcc::bidi::nak,
+                                                 dcc::bidi::nak,
+                                                 dcc::bidi::nak,
+                                                 dcc::bidi::nak,
+                                                 dcc::bidi::nak})));
   Receive(make_logon_assign_packet(DCC_MANUFACTURER_ID, _did, _addrs.logon));
   BiDi();
 
@@ -307,14 +307,14 @@ TEST_F(RxTest, unsupported_data_space) {
   InSequence s;
   EXPECT_CALL(
     _mock,
-    transmitBiDi(DatagramMatcher(std::array{dcc::bidi::nak, dcc::bidi::nak})));
+    transmitBiDi(DatagramEq(std::array{dcc::bidi::nak, dcc::bidi::nak})));
   EXPECT_CALL(_mock,
-              transmitBiDi(DatagramMatcher(std::array{dcc::bidi::nak,
-                                                      dcc::bidi::nak,
-                                                      dcc::bidi::nak,
-                                                      dcc::bidi::nak,
-                                                      dcc::bidi::nak,
-                                                      dcc::bidi::nak})));
+              transmitBiDi(DatagramEq(std::array{dcc::bidi::nak,
+                                                 dcc::bidi::nak,
+                                                 dcc::bidi::nak,
+                                                 dcc::bidi::nak,
+                                                 dcc::bidi::nak,
+                                                 dcc::bidi::nak})));
   auto packet{
     dcc::make_select_read_block_packet(DCC_MANUFACTURER_ID, _did, 9u)};
   Receive(packet)->BiDi();

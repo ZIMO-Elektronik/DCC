@@ -192,26 +192,34 @@ Available commands can be listed by using `help`.
 ./build/examples/repl/DCCRepl
 dcc> help
 Commands available:
- - help
-        This help message
- - exit
-        Quit the session
- - address <Address [0-10239] [default:3]>
-        Set address all commands are sent to
- - direction_speed <Direction [1 forward, 0 backward]> <Speed [0-127]>
-        Set direction and speed
- - f4-f0 <State [0b00000-0b11111]>
-        Functions F4-F0
- - f8-f5 <State [0b00000-0b11111]>
-        Functions F8-F5
- - read_cv_byte <CV address [0-1023]>
-        Read CV byte
- - write_cv_byte <CV address [0-1023]> <CV value [0-255]>
-        Write CV byte
- - read_cv_bit <CV address [0-1023]> <Bit> <Bit position [0-7]>
-        Read CV bit
- - write_cv_bit <CV address [0-1023]> <Bit> <Bit position [0-7]>
-        Write CV bit
+
+  help <command>                    This help message
+  exit                              Quit the session
+  history                           Show the history
+  ! <history entry index>           Exec a command by index in the history
+
+  address <Address [0-10239] [default:3]>
+                                    Set address all commands are sent to
+  analog_function <Channel [0-255]> <Value [0-255]>
+                                    Analog Function
+  binary_state <Binary state address [0-32767]> <State [0-1]>
+                                    Binary State
+  direction_speed <Direction [1 forward, 0 backward]> <Speed [0-127]>
+                                    Set direction and speed
+  f4-f0 <State [0b00000-0b11111]>   Functions F4-F0
+  f8-f5 <State [0b00000-0b11111]>   Functions F8-F5
+  read_cv_bit <CV address [0-1023]> <Bit> <Bit position [0-7]>
+                                    Read CV bit
+  read_cv_byte <CV address [0-1023]>
+                                    Read CV byte
+  read_cv_bytes <CV address [0-1023]>
+                                    Read CV bytes
+  write_cv_bit <CV address [0-1023]> <Bit> <Bit position [0-7]>
+                                    Write CV bit
+  write_cv_byte <CV address [0-1023]> <CV value [0-255]>
+                                    Write CV byte
+  write_cv_bytes <CV address [0-1023]> <CV value 0 [0-255]> <CV value 1 [0-255]> <CV value 2 [0-255]> <CV value 3 [0-255]>
+                                    Write CV bytes
 ```
 
 Set speed level 10 in the reverse direction by sending an "advanced operations speed packet".
@@ -293,17 +301,23 @@ private:
   // Transmit BiDi
   void transmitBiDi(std::span<uint8_t const> bytes);
 
+  // Read CV bit
+  bool readCv(uint32_t cv_addr, bool bit, uint32_t pos);
+
   // Read CV
   uint8_t readCv(uint32_t cv_addr, uint8_t byte = 0u);
+
+  // Read CVs
+  std::array<uint8_t, 4uz> readCvs(uint32_t cv_addr);
+
+  // Write CV bit
+  bool writeCv(uint32_t cv_addr, bool bit, uint32_t pos);
 
   // Write CV
   uint8_t writeCv(uint32_t cv_addr, uint8_t byte);
 
-  // Read CV bit
-  bool readCv(uint32_t cv_addr, bool bit, uint32_t pos);
-
-  // Write CV bit
-  bool writeCv(uint32_t cv_addr, bool bit, uint32_t pos);
+  // Write CVs
+  std::array<uint8_t, 4uz> writeCvs(uint32_t cv_addr, std::span<uint8_t const> bytes);
 };
 ```
 
@@ -340,11 +354,17 @@ There are various optional methods that can be implemented if required. One exam
 // Read CV asynchronously
 void readCv(uint32_t cv_addr, uint8_t byte, std::function<void(uint8_t)> cb);
 
-// Write CV asynchronously
-void writeCv(uint32_t cv_addr, uint8_t byte, std::function<void(uint8_t)> cb);
+// Read CVs asynchronously
+void readCvs(uint32_t cv_addr, std::function<void(std::array<uint8_t, 4uz>)> cb);
 
 // Write CV bit asynchronously
 void writeCv(uint32_t cv_addr, bool bit, uint32_t pos, std::function<void(bool)> cb);
+
+// Write CV asynchronously
+void writeCv(uint32_t cv_addr, uint8_t byte, std::function<void(uint8_t)> cb);
+
+// Write CVs asynchronously
+void writeCvs(uint32_t cv_addr, std::span<uint8_t const> bytes, std::function<void(std::array<uint8_t, 4uz>)> cb);
 
 // Set east-west direction
 void eastWestDirection(uint32_t addr, std::optional<bool> dir);

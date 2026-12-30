@@ -13,6 +13,6 @@ protected:
   virtual ~EncodeDecodeTest();
 };
 
-MATCHER_P(DatagramMatcher, datagram, "") {
+MATCHER_P(DatagramEq, datagram, "") {
   return std::ranges::equal(datagram, arg);
 }
