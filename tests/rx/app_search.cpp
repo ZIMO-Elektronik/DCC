@@ -83,8 +83,6 @@ TEST_F(
 }
 
 TEST_F(RxTest, app_search_address_change_must_clear_deque) {
-  EXPECT_CALL(_mock, readCv(_)).BASIC_ADDRESS_READ_CV_INIT_SEQUENCE();
-
   // Make sure to get past backoff (see RCN-218)
   for (auto i{0.0}; i < 30.0 / 10E-3; ++i)
     Receive(dcc::make_binary_state_short_packet(0u, 2u, false))
@@ -92,8 +90,11 @@ TEST_F(RxTest, app_search_address_change_must_clear_deque) {
       ->Execute();
 
   // Change address
-  for (auto i{0uz}; i < 2uz; ++i)
-    ReceiveAndExecute(make_cv_access_long_write_packet(_addrs.primary, 0u, 7u));
+  EXPECT_CALL(_mock, writeCv(0u, 7u, A<std::function<void(uint8_t)>>()))
+    .WillOnce(InvokeArgument<2uz>(7u));
+  EXPECT_CALL(_mock, readCv(_)).BASIC_ADDRESS_READ_CV_INIT_SEQUENCE();
+  ReceiveAndExecuteTwice(
+    make_cv_access_long_write_packet(_addrs.primary, 0u, 7u));
 
   // Receive any broadcast
   Receive(dcc::make_speed_and_direction_packet(0u, 0u));

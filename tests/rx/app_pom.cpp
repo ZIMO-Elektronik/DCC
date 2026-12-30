@@ -76,7 +76,8 @@ TEST_F(RxTest, app_pom_respond_to_cv_access_short_cv17_18) {
   EXPECT_CALL(_mock, writeCv(18u - 1u, _cvs[18uz - 1uz]))
     .WillOnce(Return(_cvs[18uz - 1uz]));
   EXPECT_CALL(_mock,
-              writeCv(29u - 1u, true, 5u, A<std::function<void(bool)>>()));
+              writeCv(29u - 1u, true, 5u, A<std::function<void(bool)>>()))
+    .WillOnce(InvokeArgument<3uz>(true));
   // ... then init sequence will be read
   EXPECT_CALL(_mock, readCv(_))
     .EXTENDED_ADDRESS_READ_CV_INIT_SEQUENCE_CHANGE_CV29(_cvs[29uz - 1uz] |

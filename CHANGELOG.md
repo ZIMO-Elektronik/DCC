@@ -8,6 +8,7 @@
   void readCvs(uint32_t cv_addr, std::function<void(std::array<uint8_t, 4uz>)> cb);
   void writeCvs(uint32_t cv_addr, std::span<uint8_t const> bytes, std::function<void(std::array<uint8_t, 4uz>)> cb);
   ```
+- Bugfix `init()` after CV access write doesn't read CVs before async write has finished ([#214](https://github.com/ZIMO-Elektronik/DCC/issues/214))
 
 ## 0.51.4
 - Update to ZTL 0.26.1
