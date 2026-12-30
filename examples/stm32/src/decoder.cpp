@@ -36,12 +36,12 @@ void Decoder::serviceAck() {}
 
 void Decoder::transmitBiDi(std::span<uint8_t const>) {}
 
+bool Decoder::readCv(uint32_t, bool, uint32_t) { return false; }
+
 uint8_t Decoder::readCv(uint32_t cv_addr, uint8_t) {
   if (cv_addr >= size(_cvs)) return 0u;
   return _cvs[cv_addr];
 }
-
-bool Decoder::readCv(uint32_t, bool, uint32_t) { return false; }
 
 std::array<uint8_t, 4uz> Decoder::readCvs(uint32_t cv_addr) {
   return {
@@ -52,12 +52,12 @@ std::array<uint8_t, 4uz> Decoder::readCvs(uint32_t cv_addr) {
   };
 }
 
+bool Decoder::writeCv(uint32_t, bool, uint32_t) { return false; }
+
 uint8_t Decoder::writeCv(uint32_t cv_addr, uint8_t byte) {
   if (cv_addr >= size(_cvs)) return 0u;
   return _cvs[cv_addr] = byte;
 }
-
-bool Decoder::writeCv(uint32_t, bool, uint32_t) { return false; }
 
 std::array<uint8_t, 4uz> Decoder::writeCvs(uint32_t cv_addr,
                                            std::span<uint8_t const> bytes) {

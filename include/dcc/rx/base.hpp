@@ -1095,15 +1095,28 @@ private:
     return true;
   }
 
-  /// CV byte and bit verify
+  /// CV bit and byte verify
   ///
   /// \param  cv_addr CV address
-  /// \param  ts...   CV value or bit and bit position
+  /// \param  ts...   CV bit and bit position or value
   void cvVerify(this Decoder auto&& self,
                 uint32_t cv_addr,
                 std::unsigned_integral auto... ts) {
     if (self._cvs_locked) return;
     self.cvVerifyImpl(cv_addr, ts...);
+  }
+
+  /// CV bit verify
+  ///
+  /// \param  cv_addr CV address
+  /// \param  bit     CV bit
+  /// \param  pos     CV bit position
+  void cvVerifyImpl(this Decoder auto&& self,
+                    uint32_t cv_addr,
+                    bool bit,
+                    uint32_t pos) {
+    if ((bit == self.readCv(cv_addr, bit, pos)) && self.serviceMode())
+      self.serviceAck();
   }
 
   /// CV byte verify
@@ -1122,28 +1135,35 @@ private:
       self.readCv(cv_addr, byte, cb);
   }
 
-  /// CV bit verify
+  /// CV bit and byte write
   ///
   /// \param  cv_addr CV address
-  /// \param  bit     CV bit
-  /// \param  pos     CV bit position
-  void cvVerifyImpl(this Decoder auto&& self,
-                    uint32_t cv_addr,
-                    bool bit,
-                    uint32_t pos) {
-    if ((bit == self.readCv(cv_addr, bit, pos)) && self.serviceMode())
-      self.serviceAck();
-  }
-
-  /// CV byte and bit write
-  ///
-  /// \param  cv_addr CV address
-  /// \param  ts...   CV value or bit and bit position
+  /// \param  ts...   CV bit and bit position or value
   void cvWrite(this Decoder auto&& self,
                uint32_t cv_addr,
                std::unsigned_integral auto... ts) {
     if (self._cvs_locked && cv_addr != 15u - 1u) return;
     self.cvWriteImpl(cv_addr, ts...);
+  }
+
+  /// CV bit write
+  ///
+  /// \param  cv_addr CV address
+  /// \param  bit     CV bit
+  /// \param  pos     CV bit position
+  void cvWriteImpl(this Decoder auto&& self,
+                   uint32_t cv_addr,
+                   bool bit,
+                   uint32_t pos) {
+    auto const cb{[&self, cv_addr, bit](bool read_bit) {
+      if (!self.serviceMode()) self.cvVerifyImpl(cv_addr);
+      else if (bit == read_bit) self.serviceAck();
+      self.pomInit(cv_addr);
+    }};
+    if (self.serviceMode() || !AsyncWritable<decltype(self)>)
+      std::invoke(cb, self.writeCv(cv_addr, bit, pos));
+    else if constexpr (AsyncWritable<decltype(self)>)
+      self.writeCv(cv_addr, bit, pos, cb);
   }
 
   /// CV byte write
@@ -1178,26 +1198,6 @@ private:
       self.cvWriteImpl(29u - 1u, true, 5u);
   }
 
-  /// CV bit write
-  ///
-  /// \param  cv_addr CV address
-  /// \param  bit     CV bit
-  /// \param  pos     CV bit position
-  void cvWriteImpl(this Decoder auto&& self,
-                   uint32_t cv_addr,
-                   bool bit,
-                   uint32_t pos) {
-    auto const cb{[&self, cv_addr, bit](bool read_bit) {
-      if (!self.serviceMode()) self.cvVerifyImpl(cv_addr);
-      else if (bit == read_bit) self.serviceAck();
-      self.pomInit(cv_addr);
-    }};
-    if (self.serviceMode() || !AsyncWritable<decltype(self)>)
-      std::invoke(cb, self.writeCv(cv_addr, bit, pos));
-    else if constexpr (AsyncWritable<decltype(self)>)
-      self.writeCv(cv_addr, bit, pos, cb);
-  }
-
   /// XPOM bytes verify
   ///
   /// \param  ss      Sequence number
@@ -1220,35 +1220,17 @@ private:
     else if constexpr (AsyncReadable<decltype(self)>) self.readCvs(cv_addr, cb);
   }
 
-  /// XPOM bytes and bit write
+  /// XPOM bit and byte write
   ///
   /// \param  ss      Sequence number
   /// \param  cv_addr CV address
+  /// \param  ts...   CV bit and bit position or values
   void xpomWrite(this Decoder auto&& self,
                  uint8_t ss,
                  uint32_t cv_addr,
                  auto... ts) {
     if (self._cvs_locked && cv_addr != 15u - 1u) return;
     self.xpomWriteImpl(ss, cv_addr, ts...);
-  }
-
-  /// XPOM bytes write
-  ///
-  /// \param  ss      Sequence number
-  /// \param  cv_addr CV address
-  /// \param  bytes   CV values
-  void xpomWriteImpl(this Decoder auto&& self,
-                     uint8_t ss,
-                     uint32_t cv_addr,
-                     std::span<uint8_t const> bytes) {
-    auto const cb{[&self, ss, cv_addr](std::array<uint8_t, 4uz> read_bytes) {
-      self.xpom(ss, read_bytes);
-      self.xpomInit(cv_addr);
-    }};
-    if constexpr (!AsyncWritable<decltype(self)>)
-      std::invoke(cb, self.writeCvs(cv_addr, bytes));
-    else if constexpr (AsyncWritable<decltype(self)>)
-      self.writeCvs(cv_addr, bytes, cb);
   }
 
   /// XPOM bit write
@@ -1268,6 +1250,25 @@ private:
     self.pomInit(cv_addr);
     // ... and then defer to an XPOM verify
     self.xpomVerifyImpl(ss, cv_addr);
+  }
+
+  /// XPOM bytes write
+  ///
+  /// \param  ss      Sequence number
+  /// \param  cv_addr CV address
+  /// \param  bytes   CV values
+  void xpomWriteImpl(this Decoder auto&& self,
+                     uint8_t ss,
+                     uint32_t cv_addr,
+                     std::span<uint8_t const> bytes) {
+    auto const cb{[&self, ss, cv_addr](std::array<uint8_t, 4uz> read_bytes) {
+      self.xpom(ss, read_bytes);
+      self.xpomInit(cv_addr);
+    }};
+    if constexpr (!AsyncWritable<decltype(self)>)
+      std::invoke(cb, self.writeCvs(cv_addr, bytes));
+    else if constexpr (AsyncWritable<decltype(self)>)
+      self.writeCvs(cv_addr, bytes, cb);
   }
 
   /// Data space read
@@ -1469,7 +1470,11 @@ private:
   /// \param  ss    Sequence number
   /// \param  bytes CV values
   void xpom(uint8_t ss, std::span<uint8_t const, 4uz> bytes) {
-    if (!_ch2_data_enabled || !_dcca_window_elapsed) return;
+    if (!_ch2_data_enabled || !_dcca_window_elapsed ||
+        std::ranges::any_of(_deques.xpom, [ss](auto const& dg) {
+          return ((bidi::detail::decode_lut[dg[0uz]] >> 2u) & 0b11u) == ss;
+        }))
+      return;
     _deques.xpom.push_back(bidi::make_app_xpom_datagram(ss, bytes));
   }
 

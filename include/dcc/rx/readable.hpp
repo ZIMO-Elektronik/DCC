@@ -18,10 +18,10 @@ namespace dcc::rx {
 
 template<typename T>
 concept Readable =
-  requires(T t, uint32_t cv_addr, uint8_t byte, bool bit, uint32_t pos) {
+  requires(T t, uint32_t cv_addr, bool bit, uint32_t pos, uint8_t byte) {
+    { t.readCv(cv_addr, bit, pos) } -> std::convertible_to<bool>;
     { t.readCv(cv_addr) } -> std::convertible_to<uint8_t>;
     { t.readCv(cv_addr, byte) } -> std::convertible_to<uint8_t>;
-    { t.readCv(cv_addr, bit, pos) } -> std::convertible_to<bool>;
     { t.readCvs(cv_addr) } -> std::convertible_to<std::array<uint8_t, 4uz>>;
   };
 

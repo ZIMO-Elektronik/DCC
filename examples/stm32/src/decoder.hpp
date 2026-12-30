@@ -30,20 +30,20 @@ private:
   // Transmit BiDi
   void transmitBiDi(std::span<uint8_t const> bytes);
 
-  // Read CV
-  uint8_t readCv(uint32_t cv_addr, uint8_t byte = 0u);
-
   // Read CV bit
   bool readCv(uint32_t cv_addr, bool, uint32_t pos);
+
+  // Read CV
+  uint8_t readCv(uint32_t cv_addr, uint8_t byte = 0u);
 
   // Read CVs
   std::array<uint8_t, 4uz> readCvs(uint32_t cv_addr);
 
-  // Write CV
-  uint8_t writeCv(uint32_t cv_addr, uint8_t byte);
-
   // Write CV bit
   bool writeCv(uint32_t cv_addr, bool bit, uint32_t pos);
+
+  // Write CV
+  uint8_t writeCv(uint32_t cv_addr, uint8_t byte);
 
   // Write CVs
   std::array<uint8_t, 4uz> writeCvs(uint32_t cv_addr,

@@ -119,16 +119,6 @@ void repl_task(FiFo<dcc::Packet>* fifo) {
                "Analog Function",
                {"Channel [0-255]", "Value [0-255]"});
 
-  // Read CV byte
-  root->Insert("read_cv_byte",
-               [&](std::ostream&, uint32_t cv_addr) {
-                 auto const packet{
-                   make_cv_access_long_verify_packet(addr, cv_addr)};
-                 fifo->push_back(packet);
-               },
-               "Read CV byte",
-               {"CV address [0-1023]"});
-
   // Read CV bit
   root->Insert("read_cv_bit",
                [&](std::ostream&, uint32_t cv_addr, bool bit, uint8_t pos) {
@@ -138,6 +128,16 @@ void repl_task(FiFo<dcc::Packet>* fifo) {
                },
                "Read CV bit",
                {"CV address [0-1023]", "Bit", "Bit position [0-7]"});
+
+  // Read CV byte
+  root->Insert("read_cv_byte",
+               [&](std::ostream&, uint32_t cv_addr) {
+                 auto const packet{
+                   make_cv_access_long_verify_packet(addr, cv_addr)};
+                 fifo->push_back(packet);
+               },
+               "Read CV byte",
+               {"CV address [0-1023]"});
 
   // Read CV bytes
   root->Insert("read_cv_bytes",
@@ -149,17 +149,6 @@ void repl_task(FiFo<dcc::Packet>* fifo) {
                "Read CV bytes",
                {"CV address [0-1023]"});
 
-  // Write CV byte
-  root->Insert("write_cv_byte",
-               [&](std::ostream&, uint32_t cv_addr, uint8_t byte) {
-                 auto const packet{
-                   make_cv_access_long_write_packet(addr, cv_addr, byte)};
-                 fifo->push_back(packet);
-                 fifo->push_back(packet);
-               },
-               "Write CV byte",
-               {"CV address [0-1023]", "CV value [0-255]"});
-
   // Write CV bit
   root->Insert("write_cv_bit",
                [&](std::ostream&, uint32_t cv_addr, bool bit, uint8_t pos) {
@@ -170,6 +159,17 @@ void repl_task(FiFo<dcc::Packet>* fifo) {
                },
                "Write CV bit",
                {"CV address [0-1023]", "Bit", "Bit position [0-7]"});
+
+  // Write CV byte
+  root->Insert("write_cv_byte",
+               [&](std::ostream&, uint32_t cv_addr, uint8_t byte) {
+                 auto const packet{
+                   make_cv_access_long_write_packet(addr, cv_addr, byte)};
+                 fifo->push_back(packet);
+                 fifo->push_back(packet);
+               },
+               "Write CV byte",
+               {"CV address [0-1023]", "CV value [0-255]"});
 
   // Write CV bytes
   root->Insert("write_cv_bytes",
@@ -186,10 +186,10 @@ void repl_task(FiFo<dcc::Packet>* fifo) {
                },
                "Write CV bytes",
                {"CV address [0-1023]",
-                "CV value #0 [0-255]",
-                "CV value #1 [0-255]",
-                "CV value #2 [0-255]",
-                "CV value #3 [0-255]"});
+                "CV value 0 [0-255]",
+                "CV value 1 [0-255]",
+                "CV value 2 [0-255]",
+                "CV value 3 [0-255]"});
 
   cli::Cli cli{move(root)};
 

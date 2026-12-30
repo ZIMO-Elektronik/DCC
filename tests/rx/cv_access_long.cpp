@@ -141,20 +141,6 @@ TEST_F(RxTest, cv_access_long_write_byte_service_mode) {
 // https://github.com/ZIMO-Elektronik/DCC/issues/214
 TEST_F(
   RxTest,
-  cv_access_long_write_byte_operations_mode_init_does_not_read_cvs_before_async_write_finishes) {
-  auto cv_addr{1u - 1u};
-  auto byte{random_interval<uint8_t>(1u, 127u)};
-  auto packet{make_cv_access_long_write_packet(_addrs.primary, cv_addr, byte)};
-
-  // 2 or more identical packets
-  EXPECT_CALL(_mock, writeCv(cv_addr, byte, A<std::function<void(uint8_t)>>()));
-  EXPECT_CALL(_mock, readCv(_)).Times(0);
-  ReceiveAndExecuteTwice(packet);
-}
-
-// https://github.com/ZIMO-Elektronik/DCC/issues/214
-TEST_F(
-  RxTest,
   cv_access_long_write_bit_operations_mode_init_does_not_read_cvs_before_async_write_finishes) {
   auto cv_addr{1u - 1u};
   auto bit{static_cast<bool>(random_interval(0u, 1u))};
@@ -165,6 +151,20 @@ TEST_F(
   // 2 or more identical packets
   EXPECT_CALL(_mock,
               writeCv(cv_addr, bit, pos, A<std::function<void(bool)>>()));
+  EXPECT_CALL(_mock, readCv(_)).Times(0);
+  ReceiveAndExecuteTwice(packet);
+}
+
+// https://github.com/ZIMO-Elektronik/DCC/issues/214
+TEST_F(
+  RxTest,
+  cv_access_long_write_byte_operations_mode_init_does_not_read_cvs_before_async_write_finishes) {
+  auto cv_addr{1u - 1u};
+  auto byte{random_interval<uint8_t>(1u, 127u)};
+  auto packet{make_cv_access_long_write_packet(_addrs.primary, cv_addr, byte)};
+
+  // 2 or more identical packets
+  EXPECT_CALL(_mock, writeCv(cv_addr, byte, A<std::function<void(uint8_t)>>()));
   EXPECT_CALL(_mock, readCv(_)).Times(0);
   ReceiveAndExecuteTwice(packet);
 }
